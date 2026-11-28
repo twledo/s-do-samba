@@ -1,5 +1,6 @@
 import { SiteHeader } from '@/components/SiteHeader'
 import { Hero } from '@/components/Hero'
+import { SongTicker } from '@/components/SongTicker'
 import { About } from '@/components/About'
 import { Repertoire } from '@/components/Repertoire'
 import { Shows } from '@/components/Shows'
@@ -20,6 +21,7 @@ export default function App() {
       <SiteHeader />
       <main id="conteudo" tabIndex={-1} className="outline-none">
         <Hero />
+        <SongTicker />
         <About />
         <Repertoire />
         <Shows />

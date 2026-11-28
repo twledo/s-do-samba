@@ -72,10 +72,13 @@
 
 @layer base {
   * { @apply border-border; }
-  html { scroll-behavior: smooth; scroll-padding-top: 5rem; background: var(--ink); }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  /* sem scroll-behavior: smooth (briga com o ScrollTrigger); o suave dos links
+     âncora fica em src/lib/anchors.ts */
+  html { scroll-padding-top: 5rem; background: var(--ink); }
   body { @apply bg-background text-foreground font-sans antialiased; -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+  /* seções que recebem foco programático ao seguir um link âncora */
+  [tabindex="-1"]:focus { outline: none; }
   ::selection { background: var(--lime); color: var(--ink); }
 }
 
@@ -109,3 +112,53 @@
   color: transparent;
   -webkit-text-stroke: 1.5px var(--lime);
 }
+
+/* ---------- Repertório: tracklist "tocando agora" (mobile e movimento reduzido) ---------- */
+.track-row { transition: opacity 0.35s ease; }
+.track-row .track-title { transition: color 0.3s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.track-row .track-eq { opacity: 0; transition: opacity 0.25s ease; }
+.track-row .track-num { transition: opacity 0.25s ease; }
+
+/* com movimento, as faixas fora do centro ficam apagadas e a do centro "toca" */
+.tracklist-live .track-row { opacity: 0.5; }
+.tracklist-live .track-row.is-playing { opacity: 1; }
+.tracklist-live .track-row.is-playing .track-title { color: var(--lime); transform: translateX(0.5rem); }
+.tracklist-live .track-row.is-playing .track-eq { opacity: 1; }
+.tracklist-live .track-row.is-playing .track-num { opacity: 0; }
+
+/* equalizador: só transform, roda apenas na faixa que está tocando */
+.eq-bar { transform-origin: 50% 100%; transform: scaleY(0.3); }
+.is-playing .eq-bar, .stage-eq .eq-bar { animation: eq 0.9s ease-in-out infinite alternate; }
+.eq-bar:nth-child(2) { animation-duration: 0.6s; animation-delay: -0.2s; }
+.eq-bar:nth-child(3) { animation-duration: 0.75s; animation-delay: -0.45s; }
+.eq-bar:nth-child(4) { animation-duration: 0.5s; animation-delay: -0.1s; }
+@keyframes eq {
+  0% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+  100% { transform: scaleY(0.5); }
+}
+
+/* disco de vinil do palco (desktop) */
+.vinyl {
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 31%, rgb(0 0 0 / 0.35) 31.5% 32%, transparent 32.5%),
+    repeating-radial-gradient(circle at 50% 50%, #0b0d0a 0 1.5px, #171a14 1.5px 3.5px);
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.8), inset 0 0 0 1px rgb(242 244 236 / 0.06);
+}
+.vinyl-shine {
+  background: conic-gradient(from 210deg, transparent 0 12%, rgb(242 244 236 / 0.09) 18%, transparent 26% 62%, rgb(242 244 236 / 0.06) 68%, transparent 76%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar, .is-playing .eq-bar, .stage-eq .eq-bar { animation: none; transform: scaleY(0.6); }
+}
+
+/* músicas alternadas em contorno na faixa gigante */
+.ticker-outline { color: transparent; -webkit-text-stroke: 2px var(--ink); }
+
+/* barra de tempo da faixa (enche com a rolagem via GSAP) */
+.track-progress { transform: scaleX(0); transform-origin: 0 50%; }
+.tracklist-live .track-progress { will-change: transform; }
+.stage-tick { color: var(--muted-fg); transition: color 0.3s ease; }
+.stage-tick.is-done { color: var(--soft); }
+.stage-tick.is-current { color: var(--lime); }
