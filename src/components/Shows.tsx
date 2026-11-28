@@ -1,5 +1,8 @@
+import { useRef } from 'react'
 import { businessEvents, formacao, partyEvents } from '@/data'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import { gsap, MQ, useGSAP } from '@/lib/gsap'
+import { CountUp } from './CountUp'
 import { Reveal } from './Reveal'
 import { SectionHeading } from './SectionHeading'
 
@@ -10,12 +13,54 @@ const stats = [
 ] as const
 
 export function Shows() {
+  const cards = useRef<HTMLDivElement>(null)
+
+  // Os dois cartões entram como capas de disco tiradas da pilha. No celular,
+  // o primeiro gruda no topo e o segundo desliza por cima, empilhando.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add({ motion: MQ.motion, mobile: MQ.mobile }, (ctx) => {
+        const { motion, mobile } = ctx.conditions as { motion: boolean; mobile: boolean }
+        if (!motion) return
+        const [first, second] = gsap.utils.toArray<HTMLElement>('[data-cover]')
+
+        if (mobile) {
+          gsap.from(first, {
+            y: 60,
+            autoAlpha: 0,
+            duration: 0.7,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: first, start: 'top 90%', once: true },
+          })
+          gsap
+            .timeline({ scrollTrigger: { trigger: second, start: 'top bottom', end: 'top 30%', scrub: 0.4 } })
+            .fromTo(second, { rotate: 5, y: 40 }, { rotate: 0, y: 0, ease: 'power2.out' }, 0)
+            .to(first, { scale: 0.92, rotate: -2.5, ease: 'none' }, 0.15)
+            .to('[data-shade]', { opacity: 0.55, ease: 'none' }, 0.15)
+          return
+        }
+
+        gsap.from([first, second], {
+          y: 90,
+          rotate: (i) => (i ? 6 : -5),
+          autoAlpha: 0,
+          duration: 0.85,
+          ease: 'power3.out',
+          stagger: 0.14,
+          scrollTrigger: { trigger: cards.current, start: 'top 82%', once: true },
+        })
+      })
+    },
+    { scope: cards },
+  )
+
   return (
     <section id="shows" aria-labelledby="shows-title" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
       <SectionHeading id="shows-title" track="03" kicker="Onde tocamos" title="Um show para cada tipo de evento" />
 
-      <div className="mt-12 grid gap-4 md:grid-cols-12">
-        <Reveal className="rounded-[1.75rem] bg-lime p-7 text-ink md:col-span-7 md:p-10">
+      <div ref={cards} className="mt-12 grid gap-4 md:grid-cols-12">
+        <div data-cover className="relative overflow-hidden rounded-[1.75rem] bg-lime p-7 text-ink max-md:sticky max-md:top-20 md:col-span-7 md:p-10">
           <h3 className="font-display text-3xl font-semibold uppercase md:text-4xl">Empresas e marcas</h3>
           <ul className="mt-6 space-y-3 text-lg">
             {businessEvents.map((t) => (
@@ -25,8 +70,9 @@ export function Shows() {
               </li>
             ))}
           </ul>
-        </Reveal>
-        <Reveal delay={1} className="rounded-[1.75rem] border border-border p-7 md:col-span-5 md:mt-16 md:p-10">
+          <span data-shade aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
+        </div>
+        <div data-cover className="relative rounded-[1.75rem] border border-border bg-ink p-7 md:col-span-5 md:mt-16 md:p-10">
           <h3 className="font-display text-3xl font-semibold uppercase text-teal md:text-4xl">Festas e celebrações</h3>
           <ul className="mt-6 space-y-3 text-lg text-soft">
             {partyEvents.map((t) => (
@@ -36,7 +82,7 @@ export function Shows() {
               </li>
             ))}
           </ul>
-        </Reveal>
+        </div>
       </div>
 
       <div className="mt-20 grid gap-8 md:grid-cols-12 md:gap-12">
@@ -68,7 +114,7 @@ export function Shows() {
         <dl className="mt-10 grid gap-8 sm:grid-cols-3">
           {stats.map(([n, t]) => (
             <div key={n} className="border-t-2 border-lime pt-4">
-              <dt className="font-display text-6xl font-bold leading-none text-lime md:text-7xl">{n}</dt>
+              <dt className="font-display text-6xl font-bold leading-none text-lime md:text-7xl"><CountUp value={n} /></dt>
               <dd className="mt-3 text-soft">{t}</dd>
             </div>
           ))}

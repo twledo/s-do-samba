@@ -1,5 +1,6 @@
 import { perks } from '@/data'
 import { Badge } from '@/components/ui/badge'
+import { CountUp } from './CountUp'
 import { Reveal } from './Reveal'
 import { SectionHeading } from './SectionHeading'
 
@@ -25,7 +26,7 @@ export function Sponsorship() {
             <dl className="grid grid-cols-2 gap-6">
               {numbers.map(([n, t]) => (
                 <div key={n}>
-                  <dt className="font-display text-6xl font-bold leading-none text-teal md:text-7xl">{n}</dt>
+                  <dt className="font-display text-6xl font-bold leading-none text-teal md:text-7xl"><CountUp value={n} /></dt>
                   <dd className="mt-2 text-sm text-soft">{t}</dd>
                 </div>
               ))}

@@ -1,8 +1,32 @@
+import { useRef } from 'react'
 import { asset, members } from '@/data'
+import { gsap, MQ, useGSAP } from '@/lib/gsap'
 import { Reveal } from './Reveal'
 import { SectionHeading } from './SectionHeading'
 
 export function About() {
+  const photo = useRef<HTMLDivElement>(null)
+
+  // parallax leve dentro da moldura (a foto tem 1200px, aguenta 8% de zoom)
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add(MQ.motion, () => {
+        gsap.fromTo(
+          'img',
+          { yPercent: -4, scale: 1.08 },
+          {
+            yPercent: 4,
+            scale: 1.08,
+            ease: 'none',
+            scrollTrigger: { trigger: photo.current, start: 'top bottom', end: 'bottom top', scrub: true },
+          },
+        )
+      })
+    },
+    { scope: photo },
+  )
+
   return (
     <section id="quem-somos" aria-labelledby="quem-somos-title" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
       <SectionHeading id="quem-somos-title" track="01" kicker="Quem somos" title="Uma roda de samba que virou show" />
@@ -18,12 +42,14 @@ export function About() {
         </Reveal>
 
         <Reveal delay={1} className="md:col-span-6">
-          <img
-            src={asset('ensaio.jpg')}
-            alt="Integrantes do S do Samba com violão, saxofone e percussão na passagem de som"
-            loading="lazy"
-            className="aspect-[4/5] w-full rounded-[1.75rem] object-cover sm:aspect-[4/3] md:aspect-[4/5]"
-          />
+          <div ref={photo} className="overflow-hidden rounded-[1.75rem]">
+            <img
+              src={asset('ensaio.jpg')}
+              alt="Integrantes do S do Samba com violão, saxofone e percussão na passagem de som"
+              loading="lazy"
+              className="aspect-[4/3] w-full object-cover md:aspect-[4/5]"
+            />
+          </div>
         </Reveal>
       </div>
 
